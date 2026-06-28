@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "app": {
+    "window_width": 1400,
+    "window_height": 900,
+    "sidebar_width": 280,
+    "chat_font_family": "JetBrains Mono, Fira Code, monospace",
+    "chat_font_size": 13
+  },
+  "projects": [],
+  "active_project_id": null,
+  "cli_profiles": {
+    "aider": {
+      "command": "aider",
+      "args": ["--no-auto-commits", "--message-prompt-edit"],
+      "env": {},
+      "description": "AI pair programming in your terminal"
+    },
+    "claude-code": {
+      "command": "claude",
+      "args": [],
+      "env": {},
+      "description": "Anthropic's Claude Code CLI"
+    },
+    "codex-cli": {
+      "command": "codex",
+      "args": [],
+      "env": {},
+      "description": "OpenAI Codex CLI"
+    },
+    "gemini-cli": {
+      "command": "gemini",
+      "args": [],
+      "env": {},
+      "description": "Google Gemini CLI"
+    },
+    "cursor-agent": {
+      "command": "cursor-agent",
+      "args": [],
+      "env": {},
+      "description": "Cursor Agent CLI"
+    }
+  },
+  "plugins": {
+    "enabled": [],
+    "disabled": [],
+    "plugin_dirs": ["~/.config/ai-cli-chat/plugins"]
+  },
+  "git": {
+    "auto_diff": true,
+    "diff_context_lines": 3,
+    "commit_template": ""
+  }
+}
