@@ -265,35 +265,38 @@ class CLIManager:
                 with self._lock:
                     self._running_process = proc
 
-                # Read stdout line-by-line.
-                assert proc.stdout is not None  # for type-checkers
-                for raw_line in proc.stdout:
-                    line = raw_line.rstrip("\n\r")
-                    stdout_lines.append(line)
-                    if on_output is not None:
-                        try:
-                            on_output(line)
-                        except Exception:
-                            logger.debug(
-                                "on_output callback raised", exc_info=True
-                            )
+                # Read stdout and stderr concurrently to prevent deadlock
+                def _read_stream(stream, lines_list) -> None:
+                    for raw_line in stream:
+                        line = raw_line.rstrip("\n\r")
+                        lines_list.append(line)
+                        if on_output is not None:
+                            try:
+                                on_output(line)
+                            except Exception:
+                                logger.debug(
+                                    "on_output callback raised", exc_info=True
+                                )
 
-                # Read stderr line-by-line.
+                assert proc.stdout is not None
                 assert proc.stderr is not None
-                for raw_line in proc.stderr:
-                    line = raw_line.rstrip("\n\r")
-                    stderr_lines.append(line)
-                    if on_output is not None:
-                        try:
-                            on_output(line)
-                        except Exception:
-                            logger.debug(
-                                "on_output callback raised", exc_info=True
-                            )
 
-                # Wait for process to finish (should already be done after
-                # reading all output, but be safe).
+                stdout_thread = threading.Thread(
+                    target=_read_stream, args=(proc.stdout, stdout_lines)
+                )
+                stderr_thread = threading.Thread(
+                    target=_read_stream, args=(proc.stderr, stderr_lines)
+                )
+
+                stdout_thread.start()
+                stderr_thread.start()
+
+                # Wait for process to finish
                 return_code = proc.wait(timeout=timeout)
+
+                # Wait for readers to finish reading the output
+                stdout_thread.join(timeout=1.0)
+                stderr_thread.join(timeout=1.0)
 
             except subprocess.TimeoutExpired:
                 logger.warning(
