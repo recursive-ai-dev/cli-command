@@ -427,7 +427,7 @@ class MainWindow(QMainWindow):
             message = modified_message
 
         # Create session if needed
-        if self._current_session_id is None:
+        if self._current_session_id is None and self._active_project_id is not None:
             project_config = self._project_manager.get_project_config(
                 self._active_project_id
             )
@@ -442,13 +442,14 @@ class MainWindow(QMainWindow):
                 )
 
         # Save user message to session
-        project_config = self._project_manager.get_project_config(
-            self._active_project_id
-        )
-        if project_config and self._current_session_id:
-            project_config.update_session_message(
-                self._current_session_id, "user", message
+        if self._active_project_id is not None:
+            project_config = self._project_manager.get_project_config(
+                self._active_project_id
             )
+            if project_config and self._current_session_id:
+                project_config.update_session_message(
+                    self._current_session_id, "user", message
+                )
 
         # Fire plugin hook for CLI command modification
         cli = self._cli_manager.get_cli(self._active_cli_name)

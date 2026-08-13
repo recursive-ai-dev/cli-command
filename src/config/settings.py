@@ -20,8 +20,8 @@ from typing import Any, Callable
 # Constants
 # ---------------------------------------------------------------------------
 
-_DEFAULT_CONFIG_PATH = Path(
-    "/home/z/my-project/ai-cli-chat/config/default_config.json"
+_DEFAULT_CONFIG_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "config" / "default_config.json"
 )
 
 # ---------------------------------------------------------------------------
